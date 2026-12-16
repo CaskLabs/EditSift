@@ -1,7 +1,8 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")"
-export MACOSX_DEPLOYMENT_TARGET=14.0
+MACOSX_DEPLOYMENT_TARGET=$(plutil -extract LSMinimumSystemVersion raw Resources/Info.plist)
+export MACOSX_DEPLOYMENT_TARGET
 app=build/EditSift.app/Contents
 lib=libc2pa_c.dylib
 [[ -f "Vendor/$lib" ]] || ./fetch-sdk.sh
@@ -22,7 +23,8 @@ codesign -fs - "$app/Frameworks/$lib"
 swift Resources/Icon.swift build/EditSift.iconset
 iconutil -c icns build/EditSift.iconset -o "$app/Resources/EditSift.icns"
 clang -Wall -O2 -c Sources/Reader.c -o build/Reader.o
-common=(-swift-version 5 -import-objc-header Sources/Reader.h Sources/{Metadata,Engine,Credentials}.swift build/Reader.o -L"$app/Frameworks" -lc2pa_c -Xlinker -rpath -Xlinker)
+common=(-target "arm64-apple-macosx$MACOSX_DEPLOYMENT_TARGET" -swift-version 5 -import-objc-header Sources/Reader.h
+    Sources/{Metadata,Engine,Credentials}.swift build/Reader.o -L"$app/Frameworks" -lc2pa_c -Xlinker -rpath -Xlinker)
 swiftc -O -parse-as-library Sources/App.swift "${common[@]}" @executable_path/../Frameworks -o "$app/MacOS/EditSift"
 codesign --force --sign - build/EditSift.app
 codesign --verify --strict --deep build/EditSift.app

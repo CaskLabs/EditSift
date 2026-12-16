@@ -23,6 +23,12 @@ ditto -x -k "$temp/$archive" "$temp/unpacked"
 app="$temp/unpacked/EditSift.app"
 codesign --verify --deep --strict "$app"
 lipo "$app/Contents/MacOS/EditSift" -verify_arch arm64
+minimum=$(plutil -extract LSMinimumSystemVersion raw "$app/Contents/Info.plist")
+actual=$(xcrun vtool -show-build "$app/Contents/MacOS/EditSift" | awk '$1 == "minos" {print $2}')
+if [[ "$minimum" != "$actual" ]]; then
+    echo "Expected macOS $minimum deployment target, got $actual" >&2
+    exit 1
+fi
 [[ $(plutil -extract CFBundleShortVersionString raw "$app/Contents/Info.plist") == "$version" ]]
 
 mkdir -p release
