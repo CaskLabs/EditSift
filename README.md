@@ -4,6 +4,17 @@
 
 EditSift is a native macOS app that finds and removes metadata left by selected AI edits in Adobe Lightroom and Camera Raw. It checks embedded C2PA Content Credentials locally on your Mac. It always saves a new JPEG or PNG and copies the encoded image data without recompressing it.
 
+## Install
+
+On an Apple silicon Mac running macOS 14 or later, download the `EditSift-…-macOS-arm64.zip` asset from [Releases](https://github.com/CaskLabs/EditSift/releases), unzip it, and move `EditSift.app` to Applications. The app is ad hoc signed and has not been notarized by Apple, so macOS may block it on first launch.
+
+Or install with [Homebrew](https://github.com/CaskLabs/tap) on Apple silicon.
+
+```sh
+brew tap CaskLabs/tap https://github.com/CaskLabs/tap
+brew install --cask casklabs/tap/editsift
+```
+
 ## Quick start
 
 1. Drop one or more images onto the window or click **Choose Images…** (⌘O).
@@ -11,7 +22,7 @@ EditSift is a native macOS app that finds and removes metadata left by selected 
 3. Choose an export mode, click **Save Copies…**, and select a folder. EditSift numbers the copies if a filename is already taken.
 4. Click the folder icon to reveal a copy in Finder. Right-click a row to locate the original or remove it from the list.
 
-EditSift follows your macOS language preferences. It supports English and German and falls back to English.
+EditSift switches between light and dark mode with macOS. It also follows your language preferences, with support for English and German and English as the fallback.
 
 ## Export modes
 
@@ -46,9 +57,26 @@ You need an Apple silicon Mac running macOS 14 or later and Xcode with the Swift
 open build/EditSift.app
 ```
 
-The first build downloads the macOS arm64 wheel for c2pa-python 0.39.1, verifies the SHA-256 checksums of the archive and native library, and bundles the library with the app. You do not need Python to build or run EditSift. The library’s [MIT license](Resources/C2PA-LICENSE.txt) is included in the app. The local build is ad hoc signed and has not been notarized by Apple.
+The first build downloads the macOS arm64 wheel for c2pa-python 0.39.1, verifies the SHA-256 checksums of the archive and native library, and bundles the library with the app. You do not need Python to build or run EditSift. The library’s [MIT license](Resources/C2PA-LICENSE.txt) is included in the app.
 
 The tests generate temporary images and check metadata cleanup, unchanged image data, malformed inputs, and filename collisions. For the optional integration test, pass a Lightroom JPEG with a signed Generative Expand edit and protected XMP to `./build.sh test /path/to/photo.jpg`. Keep private photos out of the repository.
+
+## Releases
+
+The [GitHub Actions workflow](.github/workflows/macos.yml) builds, tests, and packages the app on pull requests, pushes to `main`, and manual runs. Download the `EditSift-macOS-arm64` artifact from the workflow run to try a build without publishing it.
+
+To publish, push a new `vMAJOR.MINOR.PATCH` tag on the commit you want to ship. For example, to release version 1.2.3, run
+
+```sh
+git tag v1.2.3
+git push origin v1.2.3
+```
+
+The workflow sets the app version from the tag, runs the tests, verifies the signature of the extracted app, and creates a GitHub Release with generated notes, a ZIP, and its SHA-256 checksum. Only the publish job needs write access to repository contents. It uses the built-in GitHub token.
+
+Alternatively, publish a release with a new version tag in the GitHub UI. The workflow attaches the files after publication. For repositories with [immutable releases](https://docs.github.com/en/code-security/concepts/supply-chain-security/immutable-releases), use the tag push above so the files are attached before publication.
+
+To test packaging locally, run `./package.sh v1.2.3`. The output goes to `build/release/`. To verify a download, save both assets in the same folder and run `shasum -a 256 -c EditSift-1.2.3-macOS-arm64.zip.sha256` there, substituting your version.
 
 ## Translations
 

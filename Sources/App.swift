@@ -2,11 +2,30 @@ import AppKit
 import SwiftUI
 import UniformTypeIdentifiers
 
-private let ink = Color(red: 0.105, green: 0.195, blue: 0.19)
-private let teal = Color(red: 0.035, green: 0.40, blue: 0.34)
-private let sand = Color(red: 0.969, green: 0.971, blue: 0.955)
-private let muted = Color(red: 0.31, green: 0.38, blue: 0.375)
-private let amber = Color(red: 0.62, green: 0.30, blue: 0.055)
+// Keep saturated fills behind white labels, even when accent text gets lighter.
+private let tealFill = Color(red: 0.035, green: 0.40, blue: 0.34)
+private let amberFill = Color(red: 0.62, green: 0.30, blue: 0.055)
+
+private extension ColorScheme {
+    var canvas: Color {
+        self == .dark ? Color(red: 0.085, green: 0.105, blue: 0.105) : Color(red: 0.969, green: 0.971, blue: 0.955)
+    }
+    var panel: Color {
+        self == .dark ? Color(red: 0.135, green: 0.16, blue: 0.16) : .white
+    }
+    var ink: Color {
+        self == .dark ? Color(red: 0.93, green: 0.96, blue: 0.95) : Color(red: 0.105, green: 0.195, blue: 0.19)
+    }
+    var muted: Color {
+        self == .dark ? Color(red: 0.70, green: 0.76, blue: 0.75) : Color(red: 0.31, green: 0.38, blue: 0.375)
+    }
+    var teal: Color {
+        self == .dark ? Color(red: 0.38, green: 0.85, blue: 0.74) : tealFill
+    }
+    var amber: Color {
+        self == .dark ? Color(red: 1, green: 0.73, blue: 0.41) : amberFill
+    }
+}
 
 @MainActor final class Model: ObservableObject {
     static let shared = Model()
@@ -97,6 +116,7 @@ struct Badge: View {
 }
 
 struct FileRow: View {
+    @Environment(\.colorScheme) private var colors
     let f: Finding
     let strip: Bool
     var body: some View {
@@ -105,9 +125,9 @@ struct FileRow: View {
                 if let thumb = f.thumbnail {
                     Image(decorative: thumb, scale: 2).resizable().scaledToFill()
                 } else {
-                    Image(systemName: "photo").foregroundStyle(muted)
+                    Image(systemName: "photo").foregroundStyle(colors.muted)
                 }
-            }.frame(width: 54, height: 62).background(sand).clipShape(RoundedRectangle(cornerRadius: 8))
+            }.frame(width: 54, height: 62).background(colors.canvas).clipShape(RoundedRectangle(cornerRadius: 8))
             VStack(alignment: .leading, spacing: 6) {
                 HStack(spacing: 6) {
                     Text(f.url.lastPathComponent).lineLimit(1).truncationMode(.middle).font(
@@ -116,18 +136,18 @@ struct FileRow: View {
                     if f.failure == nil {
                         Badge(
                             title: f.signed ? (f.verified ? "C2PA · intact" : "C2PA · unverified") : "No C2PA",
-                            color: f.verified ? teal : muted
+                            color: f.verified ? colors.teal : colors.muted
                         )
                         .help(
                             f.trusted
                                 ? "Signature and chain of trust verified."
                                 : "The issuer’s identity has not been verified.")
-                        if f.xmp { Badge(title: "AI in XMP", color: amber) }
-                        if f.signedAI { Badge(title: "AI in C2PA", color: amber) }
+                        if f.xmp { Badge(title: "AI in XMP", color: colors.amber) }
+                        if f.signedAI { Badge(title: "AI in C2PA", color: colors.amber) }
                     }
                 }
                 Text(f.note(strip: strip)).font(.system(size: 12)).foregroundStyle(
-                    f.failure != nil || f.saveError != nil ? amber : muted
+                    f.failure != nil || f.saveError != nil ? colors.amber : colors.muted
                 )
                 .fixedSize(horizontal: false, vertical: true).textSelection(.enabled)
             }
@@ -141,13 +161,14 @@ struct FileRow: View {
                 .buttonStyle(.plain).help("Show in Finder")
             } else {
                 Image(systemName: f.available(strip: strip) ? "checkmark.circle.fill" : "minus.circle")
-                    .foregroundStyle(f.available(strip: strip) ? teal : muted).font(.system(size: 17))
+                    .foregroundStyle(f.available(strip: strip) ? colors.teal : colors.muted).font(.system(size: 17))
             }
         }.padding(.vertical, 12)
     }
 }
 
 struct MainView: View {
+    @Environment(\.colorScheme) private var colors
     @ObservedObject var model: Model
     @State private var hovering = false
     var empty: Bool { model.files.isEmpty }
@@ -156,34 +177,34 @@ struct MainView: View {
             HStack(spacing: 12) {
                 Image(systemName: "photo.on.rectangle.angled").font(.system(size: 23, weight: .medium))
                     .foregroundStyle(.white).frame(width: 45, height: 45).background(
-                        teal, in: RoundedRectangle(cornerRadius: 13))
+                        tealFill, in: RoundedRectangle(cornerRadius: 13))
                 VStack(alignment: .leading, spacing: 2) {
                     Text("EditSift").font(.system(size: 23, weight: .bold, design: .rounded))
-                    Text("Check and remove AI metadata").foregroundStyle(muted).font(.system(size: 13))
+                    Text("Check and remove AI metadata").foregroundStyle(colors.muted).font(.system(size: 13))
                 }
                 Spacer()
-                Label("Runs locally on your Mac", systemImage: "lock").font(.system(size: 12)).foregroundStyle(teal)
+                Label("Runs locally on your Mac", systemImage: "lock").font(.system(size: 12)).foregroundStyle(colors.teal)
             }
             Button(action: model.open) {
                 VStack(spacing: 10) {
                     if empty {
                         Image(systemName: "square.and.arrow.down.on.square").font(
                             .system(size: 39, weight: .light)
-                        ).foregroundStyle(teal)
+                        ).foregroundStyle(colors.teal)
                         Text("Drop images here").font(.system(size: 21, weight: .semibold, design: .rounded))
-                        Text("JPEG and PNG  ·  Select one or more images").foregroundStyle(muted)
+                        Text("JPEG and PNG  ·  Select one or more images").foregroundStyle(colors.muted)
                         Text("Choose Images…").fontWeight(.semibold).foregroundStyle(.white)
-                            .padding(.horizontal, 18).padding(.vertical, 9).background(teal, in: Capsule())
+                            .padding(.horizontal, 18).padding(.vertical, 9).background(tealFill, in: Capsule())
                             .padding(.top, 7)
                     } else {
                         Label("Drop or choose more images…", systemImage: "plus.circle")
-                            .fontWeight(.semibold).foregroundStyle(teal)
+                            .fontWeight(.semibold).foregroundStyle(colors.teal)
                     }
                 }.frame(maxWidth: .infinity, minHeight: empty ? 210 : 51, maxHeight: empty ? .infinity : 51)
-                    .background(teal.opacity(hovering ? 0.13 : 0.045), in: RoundedRectangle(cornerRadius: 16))
+                    .background(colors.teal.opacity(hovering ? 0.13 : 0.045), in: RoundedRectangle(cornerRadius: 16))
                     .overlay(
                         RoundedRectangle(cornerRadius: 16).strokeBorder(
-                            teal.opacity(hovering ? 1 : 0.45), style: StrokeStyle(lineWidth: 1.4, dash: [6, 5]))
+                            colors.teal.opacity(hovering ? 1 : 0.45), style: StrokeStyle(lineWidth: 1.4, dash: [6, 5]))
                     )
                     .contentShape(Rectangle())
             }.buttonStyle(.plain).disabled(model.busy)
@@ -196,7 +217,7 @@ struct MainView: View {
                         Button("Clear List") {
                             model.files.removeAll()
                             model.strip = false
-                        }.buttonStyle(.plain).foregroundStyle(muted).disabled(model.busy)
+                        }.buttonStyle(.plain).foregroundStyle(colors.muted).disabled(model.busy)
                     }.padding(.vertical, 12)
                     Divider()
                     ScrollView {
@@ -215,7 +236,7 @@ struct MainView: View {
                             }
                         }
                     }.frame(minHeight: 110)
-                }.padding(.horizontal, 16).background(Color.white, in: RoundedRectangle(cornerRadius: 14))
+                }.padding(.horizontal, 16).background(colors.panel, in: RoundedRectangle(cornerRadius: 14))
             }
             VStack(alignment: .leading, spacing: 11) {
                 Picker("Copies", selection: $model.strip) {
@@ -233,7 +254,7 @@ struct MainView: View {
                             : "Removes detected AI fields from XMP if the signature stays intact. Skips images with AI edits in their signed history."
                     )
                     .font(.system(size: 13)).lineSpacing(2).fixedSize(horizontal: false, vertical: true)
-                }.foregroundStyle(model.strip ? amber : muted).frame(maxWidth: .infinity, alignment: .leading)
+                }.foregroundStyle(model.strip ? colors.amber : colors.muted).frame(maxWidth: .infinity, alignment: .leading)
             }
             Divider()
             HStack {
@@ -244,22 +265,21 @@ struct MainView: View {
                     Button("\(model.saved.count) saved · Show in Finder") {
                         NSWorkspace.shared.activateFileViewerSelecting(model.saved)
                     }
-                    .buttonStyle(.plain).foregroundStyle(teal)
+                    .buttonStyle(.plain).foregroundStyle(colors.teal)
                 } else {
                     Text(
                         empty
                             ? "Originals stay unchanged."
                             : "\(model.ready.count) of \(model.files.count) ready"
-                    ).foregroundStyle(muted)
+                    ).foregroundStyle(colors.muted)
                 }
                 Spacer()
                 Button("Save Copies…", action: model.export)
-                    .buttonStyle(.borderedProminent).controlSize(.large).tint(model.strip ? amber : teal)
+                    .buttonStyle(.borderedProminent).controlSize(.large).tint(model.strip ? amberFill : tealFill)
                     .disabled(model.busy || model.ready.isEmpty)
             }
         }.padding(.horizontal, 26).padding(.top, 14).padding(.bottom, 22)
-            .frame(minWidth: 660, minHeight: 545).background(sand.ignoresSafeArea()).foregroundStyle(ink)
-            .preferredColorScheme(.light)
+            .frame(minWidth: 660, minHeight: 545).background(colors.canvas.ignoresSafeArea()).foregroundStyle(colors.ink)
             .onDrop(of: [UTType.fileURL], isTargeted: $hovering) { providers in
                 for provider in providers {
                     provider.loadDataRepresentation(forTypeIdentifier: UTType.fileURL.identifier) { data, _ in

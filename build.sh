@@ -6,8 +6,14 @@ app=build/EditSift.app/Contents
 lib=libc2pa_c.dylib
 [[ -f "Vendor/$lib" ]] || ./fetch-sdk.sh
 echo "b597896efd234538c6559e8b9c04c37e67152d85f371b07e5935f8e3e567f472  Vendor/$lib" | shasum -a 256 -c -
+# Keep files left over from earlier builds out of the signed bundle.
+rm -rf build/EditSift.app
 mkdir -p "$app"/{MacOS,Frameworks,Resources} build/EditSift.iconset
 cp Resources/Info.plist "$app/"
+if [[ -n "${EDITSIFT_VERSION:-}" ]]; then
+    plutil -replace CFBundleShortVersionString -string "$EDITSIFT_VERSION" "$app/Info.plist"
+    plutil -replace CFBundleVersion -string "$EDITSIFT_VERSION" "$app/Info.plist"
+fi
 cp Resources/C2PA-LICENSE.txt "$app/Resources/"
 cp -R Resources/*.lproj "$app/Resources/"
 cp Vendor/$lib "$app/Frameworks/"
