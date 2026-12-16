@@ -87,7 +87,7 @@ enum Engine {
         let stem = url.deletingPathExtension().lastPathComponent
         let suffix = strip && result.signed ? String(localized: "without-C2PA") : String(localized: "cleaned")
         // Publish the fully written copy in one step and never replace an existing name.
-        let temp = folder.appendingPathComponent(".bildspur-" + UUID().uuidString)
+        let temp = folder.appendingPathComponent(".editsift-" + UUID().uuidString)
         try output.write(to: temp, options: .withoutOverwriting)
         defer { try? FileManager.default.removeItem(at: temp) }
         for i in 1...9999 {

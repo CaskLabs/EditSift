@@ -14,6 +14,15 @@ func big<T: FixedWidthInteger>(_ x: T) -> Data {
     var v = x.bigEndian
     return withUnsafeBytes(of: &v) { Data($0) }
 }
+
+let app = Bundle(url: Bundle.main.executableURL!.deletingLastPathComponent().appendingPathComponent("EditSift.app"))!
+expect(app.developmentLocalization == "en", "English fallback")
+expect(app.localizations.contains("en") && app.localizations.contains("de"), "bundled languages")
+let german = Bundle(url: app.resourceURL!.appendingPathComponent("de.lproj"))!
+expect(String(localized: "Saving \(2) of \(4)", bundle: german) == "Speichere 2 von 4", "German progress")
+expect(String(localized: "Saved \("🌄.jpg")", bundle: german) == "🌄.jpg gespeichert", "German filename")
+print("OK English fallback and German translations")
+
 let xmp = Data(
     """
     <x:xmpmeta xmlns:x="adobe:ns:meta/">
@@ -41,13 +50,14 @@ for ext in ["jpg", "png"] {
         }
         input.insert(contentsOf: big(UInt32(body.count - 4)) + body + big(crc), at: 33)
     }
-    let file = folder.appendingPathComponent("Foto.\(ext)")
+    let file = folder.appendingPathComponent("Photo.\(ext)")
     try input.write(to: file)
     let finding = Engine.inspect(file)
     expect(finding.available(strip: false), finding.note(strip: false))
     let url = try Engine.save(file, folder: folder, strip: false)
     let other = try Engine.save(file, folder: folder, strip: false)
-    expect(url != other, "duplicate names")
+    expect(url.lastPathComponent == "Photo-cleaned.\(ext)", "English filename")
+    expect(other.lastPathComponent == "Photo-cleaned-2.\(ext)", "numbered filename")
     let data = try Data(contentsOf: url)
     expect(try Data(contentsOf: file) == input, "source changed")
     expect(!Engine.inspect(url).available(strip: false), "idempotence")

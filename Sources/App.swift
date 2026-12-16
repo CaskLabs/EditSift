@@ -158,7 +158,7 @@ struct MainView: View {
                     .foregroundStyle(.white).frame(width: 45, height: 45).background(
                         teal, in: RoundedRectangle(cornerRadius: 13))
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Bildspur").font(.system(size: 23, weight: .bold, design: .rounded))
+                    Text("EditSift").font(.system(size: 23, weight: .bold, design: .rounded))
                     Text("Check and remove AI metadata").foregroundStyle(muted).font(.system(size: 13))
                 }
                 Spacer()
@@ -276,10 +276,10 @@ final class Delegate: NSObject, NSApplicationDelegate {
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
     func application(_ application: NSApplication, open urls: [URL]) { Model.shared.add(urls) }
 }
-@main struct Bildspur: App {
+@main struct EditSift: App {
     @NSApplicationDelegateAdaptor(Delegate.self) var delegate
     var body: some Scene {
-        Window("Bildspur", id: "main") { MainView(model: Model.shared) }
+        Window("EditSift", id: "main") { MainView(model: Model.shared) }
             .windowStyle(.hiddenTitleBar).defaultSize(width: 730, height: 590)
             .commands {
                 CommandGroup(replacing: .newItem) {
