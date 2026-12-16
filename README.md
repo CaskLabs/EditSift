@@ -75,16 +75,11 @@ The tests generate temporary images and check metadata cleanup, unchanged image 
 
 The [GitHub Actions workflow](.github/workflows/macos.yml) builds, tests, and packages the app on pull requests, pushes to `main`, and manual runs. Download the `EditSift-macOS-arm64` artifact from the workflow run to try a build without publishing it.
 
-To publish, push a new `vMAJOR.MINOR.PATCH` tag on the commit you want to ship. For example, to release version 1.2.3, run
+**Pushing a tag does not start a build or publish a release.** To ship an update, open [Releases](https://github.com/CaskLabs/EditSift/releases), draft a new release, and select or create a tag such as `v1.2.3` on the intended commit. Choose **Publish release** when ready.
 
-```sh
-git tag v1.2.3
-git push origin v1.2.3
-```
+Only after publication does the workflow build the tagged version, run the tests, verify the extracted app, and attach the ZIP and SHA-256 checksum. It appends first-launch guidance if the notes do not already mention **Open Anyway**.
 
-The workflow sets the app version from the tag, runs the tests, verifies the signature of the extracted app, and creates a GitHub Release with generated notes, a ZIP, and its SHA-256 checksum. Only the publish job needs write access to repository contents. It uses the built-in GitHub token.
-
-Alternatively, publish a release with a new version tag in the GitHub UI. The workflow attaches the files after publication. For repositories with [immutable releases](https://docs.github.com/en/code-security/concepts/supply-chain-security/immutable-releases), use the tag push above so the files are attached before publication.
+For [immutable releases](https://docs.github.com/en/code-security/concepts/supply-chain-security/immutable-releases), attach both files to the draft before publishing. The workflow skips uploads to immutable releases.
 
 To test packaging locally, run `./package.sh v1.2.3`. The output goes to `build/release/`. To verify a download, save both assets in the same folder and run `shasum -a 256 -c EditSift-1.2.3-macOS-arm64.zip.sha256` there, substituting your version.
 

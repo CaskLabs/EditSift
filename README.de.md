@@ -68,15 +68,10 @@ Die Tests erzeugen temporäre Bilder, prüfen Metadaten, identische Bilddaten, b
 
 Der [GitHub-Actions-Workflow](.github/workflows/macos.yml) baut, testet und verpackt die App bei Pull Requests, Pushes auf `main` und manuellen Starts. Das Artefakt `EditSift-macOS-arm64` lässt sich direkt aus dem jeweiligen Durchlauf herunterladen.
 
-Zum Veröffentlichen setzt du auf dem gewünschten Commit einen neuen Tag im Format `vMAJOR.MINOR.PATCH`. Für Version 1.2.3 führst du beispielsweise diese Befehle aus.
+**Ein Tag-Push löst weder einen Build noch eine Veröffentlichung aus.** Erstelle unter [Releases](https://github.com/CaskLabs/EditSift/releases) einen neuen Entwurf. Wähle einen vorhandenen Tag oder erstelle einen Tag wie `v1.2.3` für den gewünschten Commit. Klicke auf **Publish release**, wenn du die Version veröffentlichen möchtest.
 
-```sh
-git tag v1.2.3
-git push origin v1.2.3
-```
+Erst nach der Veröffentlichung baut der Workflow die getaggte Version, führt die Tests aus, prüft die entpackte App und hängt ZIP und SHA-256-Prüfsumme an. Fehlt **Open Anyway** in den Versionshinweisen, ergänzt er die Anleitung für den ersten Start.
 
-Der Workflow übernimmt die Version aus dem Tag, führt die Tests aus und prüft die Signatur der entpackten App. Anschließend erstellt er einen GitHub Release mit automatisch erstellten Versionshinweisen, ZIP und SHA-256-Prüfsumme. Nur der Veröffentlichungsschritt benötigt Schreibzugriff auf das Repository. Er verwendet das integrierte GitHub-Token.
-
-Alternativ kannst du einen Release mit einem neuen Versions-Tag direkt in GitHub veröffentlichen. Der Workflow hängt die Dateien nachträglich an. Bei [unveränderlichen Releases](https://docs.github.com/en/code-security/concepts/supply-chain-security/immutable-releases) verwendest du den Tag-Push wie oben, damit die Dateien vor der Veröffentlichung angehängt werden.
+Bei [unveränderlichen Releases](https://docs.github.com/en/code-security/concepts/supply-chain-security/immutable-releases) hängst du beide Dateien vor der Veröffentlichung an den Entwurf an. Der Workflow überspringt bei diesen Releases den Upload.
 
 Lokal erzeugt `./package.sh v1.2.3` beide Dateien unter `build/release/`. Um einen Download zu prüfen, speichere beide Dateien im selben Ordner und führe dort `shasum -a 256 -c EditSift-1.2.3-macOS-arm64.zip.sha256` mit der jeweiligen Versionsnummer aus.
