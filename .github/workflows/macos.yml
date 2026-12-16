@@ -55,6 +55,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+          RELEASE_NOTES: |-
+            For Apple silicon Macs running macOS 14 or later. This build is ad hoc signed and has not been notarized by Apple.
+
+            If macOS blocks the first launch because it cannot verify the developer, check the download source.
+            If you trust this copy, go to **System Settings → Privacy & Security** and choose **Open Anyway** for EditSift.
         run: |
           if [[ "$GITHUB_EVENT_NAME" == release ]]; then
             gh release upload "$GITHUB_REF_NAME" ./*.zip ./*.zip.sha256
@@ -64,5 +69,5 @@ jobs:
           else
             gh release create "$GITHUB_REF_NAME" ./*.zip ./*.zip.sha256 \
               --verify-tag --title "EditSift ${GITHUB_REF_NAME#v}" --generate-notes \
-              --notes "For Apple silicon Macs running macOS 14 or later. This build is ad hoc signed and has not been notarized by Apple."
+              --notes "$RELEASE_NOTES"
           fi

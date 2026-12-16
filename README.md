@@ -6,7 +6,7 @@ EditSift is a native macOS app that finds and removes metadata left by selected 
 
 ## Install
 
-On an Apple silicon Mac running macOS 14 or later, download the `EditSift-…-macOS-arm64.zip` asset from [Releases](https://github.com/CaskLabs/EditSift/releases), unzip it, and move `EditSift.app` to Applications. The app is ad hoc signed and has not been notarized by Apple, so macOS may block it on first launch.
+On an Apple silicon Mac running macOS 14 or later, download the `EditSift-…-macOS-arm64.zip` asset from [Releases](https://github.com/CaskLabs/EditSift/releases), unzip it, and move `EditSift.app` to Applications.
 
 Or install with [Homebrew](https://github.com/CaskLabs/tap) on Apple silicon.
 
@@ -14,6 +14,16 @@ Or install with [Homebrew](https://github.com/CaskLabs/tap) on Apple silicon.
 brew tap CaskLabs/tap https://github.com/CaskLabs/tap
 brew install --cask casklabs/tap/editsift
 ```
+
+> [!NOTE]
+> EditSift is ad hoc signed and has not been notarized by Apple. This applies to both the ZIP and Homebrew installs.
+> If macOS blocks the first launch because it cannot verify the developer, check the download source. If you trust this copy, go to **System Settings → Privacy & Security**, choose **Open Anyway** for EditSift, and confirm. See [Apple’s instructions](https://support.apple.com/en-us/102445).
+>
+> Alternatively, for a verified copy in Applications, you can remove the quarantine attribute from EditSift in Terminal.
+>
+> ```sh
+> xattr -dr com.apple.quarantine /Applications/EditSift.app
+> ```
 
 ## Quick start
 

@@ -6,7 +6,7 @@ Kleine native Mac-App für JPEG- und PNG-Dateien. Sie erkennt ausgewählte KI-Be
 
 ## Installation
 
-Lade auf einem Mac mit Apple Silicon und macOS 14 oder neuer die Datei `EditSift-…-macOS-arm64.zip` unter [Releases](https://github.com/CaskLabs/EditSift/releases) herunter. Entpacke sie und verschiebe `EditSift.app` in den Ordner „Programme“. Die App ist ad hoc signiert und wurde von Apple nicht notarisiert. macOS kann daher den ersten Start blockieren.
+Lade auf einem Mac mit Apple Silicon und macOS 14 oder neuer die Datei `EditSift-…-macOS-arm64.zip` unter [Releases](https://github.com/CaskLabs/EditSift/releases) herunter. Entpacke sie und verschiebe `EditSift.app` in den Ordner „Programme“.
 
 Alternativ kannst du EditSift auf Apple Silicon mit [Homebrew](https://github.com/CaskLabs/tap) installieren.
 
@@ -14,6 +14,16 @@ Alternativ kannst du EditSift auf Apple Silicon mit [Homebrew](https://github.co
 brew tap CaskLabs/tap https://github.com/CaskLabs/tap
 brew install --cask casklabs/tap/editsift
 ```
+
+> [!NOTE]
+> EditSift ist ad hoc signiert und wurde von Apple nicht notarisiert. Das gilt für die ZIP-Datei und für die Installation über Homebrew.
+> Wenn macOS beim ersten Start den Entwickler nicht verifizieren kann, prüfe die Downloadquelle. Wenn du dieser Kopie vertraust, wähle unter **Systemeinstellungen → Datenschutz und Sicherheit** für EditSift **Dennoch öffnen** und bestätige die Rückfrage. Siehe [Apples Anleitung](https://support.apple.com/de-de/102445).
+>
+> Alternativ kannst du bei einer geprüften Kopie im Ordner „Programme“ das Quarantäneattribut von EditSift im Terminal entfernen.
+>
+> ```sh
+> xattr -dr com.apple.quarantine /Applications/EditSift.app
+> ```
 
 ## Benutzung
 
