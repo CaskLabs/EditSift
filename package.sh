@@ -22,7 +22,7 @@ ditto -c -k --sequesterRsrc --keepParent EditSift.app "$temp/$archive"
 ditto -x -k "$temp/$archive" "$temp/unpacked"
 app="$temp/unpacked/EditSift.app"
 codesign --verify --deep --strict "$app"
-lipo -verify_arch arm64 "$app/Contents/MacOS/EditSift"
+lipo "$app/Contents/MacOS/EditSift" -verify_arch arm64
 [[ $(plutil -extract CFBundleShortVersionString raw "$app/Contents/Info.plist") == "$version" ]]
 
 mkdir -p release
