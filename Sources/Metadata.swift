@@ -25,20 +25,20 @@ enum XMP {
         guard let xml = String(data: data, encoding: .utf8), !xml.contains("<!DOCTYPE"),
             !xml.contains("<!ENTITY"), !xml.contains("\0"), data.count < 4_000_000
         else {
-            throw Problem("Dieses XMP-Format wird nicht unterstützt.")
+            throw Problem(String(localized: "This XMP format is not supported."))
         }
         guard !xml.contains("HasExtendedXMP"), !xml.contains("dcterms:provenance"),
             !xml.lowercased().contains("c2pa:")
         else {
-            throw Problem("XMP enthält einen externen Verweis. Datei bleibt unverändert.")
+            throw Problem(String(localized: "The XMP contains an external reference. The file is unchanged."))
         }
         let doc = try XMLDocument(data: data, options: [.nodeLoadExternalEntitiesNever, .nodePreserveAll])
-        guard let root = doc.rootElement() else { throw Problem("XMP ist unlesbar.") }
+        guard let root = doc.rootElement() else { throw Problem(String(localized: "The XMP could not be read.")) }
         var edited = false
         // Find the complete Camera Raw filter, including its generated variants.
         // Leave titles, descriptions, attribution and unrelated filters alone.
         func walk(_ e: XMLElement, depth: Int) throws {
-            guard depth < 96 else { throw Problem("XMP ist zu tief verschachtelt.") }
+            guard depth < 96 else { throw Problem(String(localized: "The XMP is nested too deeply.")) }
             let keys = [
                 "genaiinfo", "genaiid", "generativeexpand", "generativefill", "generativeremove",
                 "fireflyversion",
@@ -76,7 +76,7 @@ enum XMP {
         // Keep offsets stable for credentials that explicitly exclude this packet.
         if out.count < data.count { out.append(Data(repeating: 32, count: data.count - out.count)) }
         guard (try? XMLDocument(data: out, options: .nodeLoadExternalEntitiesNever)) != nil else {
-            throw Problem("Das bearbeitete XMP konnte nicht geprüft werden.")
+            throw Problem(String(localized: "The edited XMP could not be verified."))
         }
         return out
     }
@@ -99,7 +99,7 @@ struct Container {
     private var manifests: [Range<Int>] = []
     var hasC2PA: Bool { !manifests.isEmpty }
     var hasEdits: Bool { !replacements.isEmpty }
-    static let malformed = Problem("Beschädigte oder nicht unterstützte Bildstruktur.")
+    static let malformed = Problem(String(localized: "The image structure is damaged or unsupported."))
     static let png = Data([137, 80, 78, 71, 13, 10, 26, 10])
     init(_ data: Data) throws {
         source = data
@@ -110,7 +110,7 @@ struct Container {
             mime = "image/png"
             try pngChunks()
         } else {
-            throw Problem("Bitte ein JPEG oder PNG auswählen.")
+            throw Problem(String(localized: "Choose a JPEG or PNG image."))
         }
     }
 
@@ -152,14 +152,14 @@ struct Container {
                     replacements.append((i..<end, segment))
                 }
             } else if tag == 225 && payload.starts(with: "http://ns.adobe.com/xmp/extension/".utf8) {
-                throw Problem("Erweitertes XMP wird noch nicht unterstützt.")
+                throw Problem(String(localized: "Extended XMP is not supported."))
             }
             i = end
         }
         guard scan, b.suffix(2) == Data([255, 217]) else { throw Self.malformed }
         manifests = boxes.filter { ids.contains($0.0) }.map { $0.1 }
         if !boxes.isEmpty && manifests.isEmpty {
-            throw Problem("Unbekannter JUMBF-Block. Datei bleibt unverändert.")
+            throw Problem(String(localized: "Unknown JUMBF block. The file is unchanged."))
         }
     }
 
@@ -179,7 +179,7 @@ struct Container {
                 var prefix = key
                 if tag == "iTXt" { prefix.append(contentsOf: [0, 0, 0, 0]) }
                 guard tag != "zTXt", payload.starts(with: prefix) else {
-                    throw Problem("Komprimiertes oder lokalisiertes XMP wird noch nicht unterstützt.")
+                    throw Problem(String(localized: "Compressed or localized XMP is not supported."))
                 }
                 let packet = Data(payload.dropFirst(prefix.count))
                 let cleaned = try XMP.clean(packet)

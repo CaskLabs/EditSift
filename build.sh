@@ -9,6 +9,7 @@ echo "b597896efd234538c6559e8b9c04c37e67152d85f371b07e5935f8e3e567f472  Vendor/$
 mkdir -p "$app"/{MacOS,Frameworks,Resources} build/Bildspur.iconset
 cp Resources/Info.plist "$app/"
 cp Resources/C2PA-LICENSE.txt "$app/Resources/"
+cp -R Resources/*.lproj "$app/Resources/"
 cp Vendor/$lib "$app/Frameworks/"
 install_name_tool -id @rpath/$lib "$app/Frameworks/$lib"
 codesign -fs - "$app/Frameworks/$lib"

@@ -1,0 +1,72 @@
+/* File dialogs and progress */
+"Add" = "Hinzufügen";
+"Checking %@" = "Prüfe %@";
+"Save Here" = "Hier speichern";
+"The copies will contain no embedded Content Credentials." = "Die Kopien enthalten keine eingebetteten Content Credentials.";
+"Choose a folder for the verified copies." = "Wähle einen Ordner für die geprüften Kopien.";
+"Saving %lld of %lld" = "Speichere %lld von %lld";
+
+/* Image details */
+"C2PA · intact" = "C2PA · intakt";
+"C2PA · unverified" = "C2PA · ungeprüft";
+"No C2PA" = "Ohne C2PA";
+"Signature and chain of trust verified." = "Signatur und Vertrauenskette bestätigt.";
+"The issuer’s identity has not been verified." = "Die Identität des Ausstellers wurde nicht bestätigt.";
+"AI in XMP" = "KI in XMP";
+"AI in C2PA" = "KI in C2PA";
+"Show in Finder" = "Im Finder zeigen";
+
+/* Main window and menu */
+"Check and remove AI metadata" = "KI-Metadaten prüfen und entfernen";
+"Runs locally on your Mac" = "Lokal auf deinem Mac";
+"Drop images here" = "Bilder hier ablegen";
+"JPEG and PNG  ·  Select one or more images" = "JPEG und PNG  ·  Mehrfachauswahl möglich";
+"Choose Images…" = "Bilder auswählen …";
+"Drop or choose more images…" = "Weitere Bilder ablegen oder auswählen …";
+"1 image" = "1 Bild";
+"%lld images" = "%lld Bilder";
+"Clear List" = "Liste leeren";
+"Show Original in Finder" = "Original im Finder zeigen";
+"Remove from List" = "Aus Liste entfernen";
+"Copies" = "Kopien";
+"Protect C2PA" = "C2PA schützen";
+"Export Without C2PA" = "Ohne C2PA exportieren";
+"Removes all embedded Content Credentials, including proof of origin, and detected AI fields in XMP from the copies." = "Kopien verlieren alle eingebetteten Content Credentials inklusive Herkunftsnachweis. Erkannte KI-Felder werden aus dem XMP entfernt.";
+"Removes detected AI fields from XMP if the signature stays intact. Skips images with AI edits in their signed history." = "Entfernt erkannte KI-Felder aus dem XMP, wenn die Signatur intakt bleibt. Bilder mit KI-Einträgen in der signierten Historie werden übersprungen.";
+"%lld saved · Show in Finder" = "%lld gespeichert · Im Finder zeigen";
+"Originals stay unchanged." = "Originale bleiben unverändert.";
+"%lld of %lld ready" = "%lld von %lld bereit";
+"Save Copies…" = "Kopien speichern …";
+
+/* Inspection results */
+"Saved %@" = "%@ gespeichert";
+"Removes all Content Credentials and detected AI fields in XMP." = "Entfernt die gesamten Credentials und die erkannten KI-Felder im XMP.";
+"The AI edit is signed. Exporting removes all Content Credentials." = "Der KI-Eintrag gehört zur Signatur. Entfernt die gesamten Credentials.";
+"Skipped because the signed history includes AI edits." = "KI-Bearbeitung ist Teil der signierten Historie. Wird übersprungen.";
+"No supported AI metadata found." = "Keine unterstützten KI-Einträge gefunden.";
+"Skipped because the Content Credentials are invalid or could not be verified." = "Credentials nicht prüfbar oder ungültig. Wird übersprungen.";
+"Skipped because the signature also covers the XMP." = "Die Signatur schützt auch das XMP. Wird übersprungen.";
+"XMP can be cleaned without invalidating the signature." = "XMP kann bereinigt werden. Die Signatur bleibt intakt.";
+"AI fields can be removed from XMP." = "KI-Einträge im XMP können entfernt werden.";
+
+/* Export */
+"Choose an image file no larger than 180 MB." = "Bitte eine Bilddatei bis 180 MB auswählen.";
+"Verification failed. No file was written." = "Kontrolle fehlgeschlagen. Keine Datei geschrieben.";
+"Additional Content Credentials found. No file was written." = "Weitere Credentials gefunden. Keine Datei geschrieben.";
+"No unused filename is available." = "Kein freier Dateiname verfügbar.";
+
+/* Filename suffixes */
+"without-C2PA" = "ohne-C2PA";
+"cleaned" = "bereinigt";
+
+/* Metadata and file format errors */
+"This XMP format is not supported." = "Dieses XMP-Format wird nicht unterstützt.";
+"The XMP contains an external reference. The file is unchanged." = "XMP enthält einen externen Verweis. Datei bleibt unverändert.";
+"The XMP could not be read." = "XMP ist unlesbar.";
+"The XMP is nested too deeply." = "XMP ist zu tief verschachtelt.";
+"The edited XMP could not be verified." = "Das bearbeitete XMP konnte nicht geprüft werden.";
+"The image structure is damaged or unsupported." = "Beschädigte oder nicht unterstützte Bildstruktur.";
+"Choose a JPEG or PNG image." = "Bitte ein JPEG oder PNG auswählen.";
+"Extended XMP is not supported." = "Erweitertes XMP wird noch nicht unterstützt.";
+"Unknown JUMBF block. The file is unchanged." = "Unbekannter JUMBF-Block. Datei bleibt unverändert.";
+"Compressed or localized XMP is not supported." = "Komprimiertes oder lokalisiertes XMP wird noch nicht unterstützt.";

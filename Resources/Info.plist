@@ -12,10 +12,9 @@
 <key>LSMinimumSystemVersion</key><string>14.0</string>
 <key>NSHighResolutionCapable</key><true/>
 <key>NSPrincipalClass</key><string>NSApplication</string>
-<key>CFBundleDevelopmentRegion</key><string>de</string>
-<key>CFBundleLocalizations</key><array><string>de</string></array>
+<key>CFBundleDevelopmentRegion</key><string>en</string>
 <key>CFBundleDocumentTypes</key><array><dict>
-<key>CFBundleTypeName</key><string>Fotos</string>
+<key>CFBundleTypeName</key><string>Photos</string>
 <key>LSHandlerRank</key><string>Alternate</string>
 <key>CFBundleTypeRole</key><string>Viewer</string>
 <key>LSItemContentTypes</key><array><string>public.jpeg</string><string>public.png</string></array>

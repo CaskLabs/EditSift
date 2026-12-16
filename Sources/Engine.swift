@@ -17,19 +17,19 @@ struct Finding: Identifiable {
     func note(strip: Bool) -> String {
         if let failure { return failure }
         if let saveError { return saveError }
-        if let saved { return saved.lastPathComponent + " gespeichert" }
+        if let saved { return String(localized: "Saved \(saved.lastPathComponent)") }
         if strip && available(strip: true) && signed {
             return xmp
-                ? "Entfernt die gesamten Credentials und die erkannten KI-Felder im XMP."
-                : "Der KI-Eintrag gehört zur Signatur. Entfernt die gesamten Credentials."
+                ? String(localized: "Removes all Content Credentials and detected AI fields in XMP.")
+                : String(localized: "The AI edit is signed. Exporting removes all Content Credentials.")
         }
-        if signedAI { return "KI-Bearbeitung ist Teil der signierten Historie. Wird übersprungen." }
-        if !xmp { return "Keine unterstützten KI-Einträge gefunden." }
-        if signed && !verified { return "Credentials nicht prüfbar oder ungültig. Wird übersprungen." }
-        if signed && !preserves { return "Die Signatur schützt auch das XMP. Wird übersprungen." }
+        if signedAI { return String(localized: "Skipped because the signed history includes AI edits.") }
+        if !xmp { return String(localized: "No supported AI metadata found.") }
+        if signed && !verified { return String(localized: "Skipped because the Content Credentials are invalid or could not be verified.") }
+        if signed && !preserves { return String(localized: "Skipped because the signature also covers the XMP.") }
         return signed
-            ? "XMP kann bereinigt werden. Die Signatur bleibt intakt."
-            : "KI-Einträge im XMP können entfernt werden."
+            ? String(localized: "XMP can be cleaned without invalidating the signature.")
+            : String(localized: "AI fields can be removed from XMP.")
     }
 }
 
@@ -37,7 +37,7 @@ enum Engine {
     static func process(_ url: URL, strip: Bool? = nil) throws -> (Finding, Data?) {
         let attr = try url.resourceValues(forKeys: [.fileSizeKey, .isRegularFileKey])
         guard attr.isRegularFile == true, let size = attr.fileSize, size <= 180_000_000 else {
-            throw Problem("Bitte eine Bilddatei bis 180 MB auswählen.")
+            throw Problem(String(localized: "Choose an image file no larger than 180 MB."))
         }
         let source = try Data(contentsOf: url)
         let file = try Container(source)
@@ -71,9 +71,9 @@ enum Engine {
         let check = try Container(out)
         guard !check.hasEdits, check.hasC2PA == (!strip && file.hasC2PA),
             out != source
-        else { throw Problem("Kontrolle fehlgeschlagen. Keine Datei geschrieben.") }
+        else { throw Problem(String(localized: "Verification failed. No file was written.")) }
         if !check.hasC2PA, Credentials.read(out, mime: file.mime) != nil {
-            throw Problem("Weitere Credentials gefunden. Keine Datei geschrieben.")
+            throw Problem(String(localized: "Additional Content Credentials found. No file was written."))
         }
         return (result, out)
     }
@@ -85,7 +85,7 @@ enum Engine {
         let (result, output) = try process(url, strip: strip)
         guard let output else { throw Problem(result.note(strip: strip)) }
         let stem = url.deletingPathExtension().lastPathComponent
-        let suffix = strip && result.signed ? "ohne-C2PA" : "bereinigt"
+        let suffix = strip && result.signed ? String(localized: "without-C2PA") : String(localized: "cleaned")
         // Publish the fully written copy in one step and never replace an existing name.
         let temp = folder.appendingPathComponent(".bildspur-" + UUID().uuidString)
         try output.write(to: temp, options: .withoutOverwriting)
@@ -96,6 +96,6 @@ enum Engine {
             if renamex_np(temp.path, dst.path, UInt32(RENAME_EXCL)) == 0 { return dst }
             if errno != EEXIST { throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO) }
         }
-        throw Problem("Kein freier Dateiname verfügbar.")
+        throw Problem(String(localized: "No unused filename is available."))
     }
 }

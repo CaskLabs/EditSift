@@ -22,7 +22,7 @@ private let amber = Color(red: 0.62, green: 0.30, blue: 0.055)
         let p = NSOpenPanel()
         p.allowedContentTypes = [.jpeg, .png]
         p.allowsMultipleSelection = true
-        p.prompt = "Hinzufügen"
+        p.prompt = String(localized: "Add")
         if p.runModal() == .OK { add(p.urls) }
     }
     func add(_ urls: [URL]) {
@@ -37,7 +37,7 @@ private let amber = Color(red: 0.62, green: 0.30, blue: 0.055)
         busy = true
         Task {
             while let url = queue.first {
-                status = "Prüfe " + url.lastPathComponent
+                status = String(localized: "Checking \(url.lastPathComponent)")
                 let item = await Task.detached(priority: .userInitiated) { Engine.inspect(url) }.value
                 files.append(item)
                 queue.removeFirst()
@@ -55,16 +55,16 @@ private let amber = Color(red: 0.62, green: 0.30, blue: 0.055)
         p.canChooseDirectories = true
         p.canCreateDirectories = true
         p.directoryURL = jobs.first?.deletingLastPathComponent()
-        p.prompt = "Hier speichern"
+        p.prompt = String(localized: "Save Here")
         p.message =
             remove
-            ? "Die Kopien enthalten keine eingebetteten Content Credentials."
-            : "Wähle einen Ordner für die geprüften Kopien."
+            ? String(localized: "The copies will contain no embedded Content Credentials.")
+            : String(localized: "Choose a folder for the verified copies.")
         guard p.runModal() == .OK, let folder = p.url else { return }
         busy = true
         Task {
             for (i, url) in jobs.enumerated() {
-                status = "Speichere \(i+1) von \(jobs.count)"
+                status = String(localized: "Saving \(i + 1) of \(jobs.count)")
                 guard let index = files.firstIndex(where: { $0.url == url }) else { continue }
                 do {
                     let output = try await Task.detached(priority: .userInitiated) {
@@ -88,7 +88,7 @@ private let amber = Color(red: 0.62, green: 0.30, blue: 0.055)
 }
 
 struct Badge: View {
-    let title: String
+    let title: LocalizedStringKey
     let color: Color
     var body: some View {
         Text(title).font(.system(size: 11, weight: .semibold)).foregroundStyle(color)
@@ -115,15 +115,15 @@ struct FileRow: View {
                     ).help(f.url.path)
                     if f.failure == nil {
                         Badge(
-                            title: f.signed ? (f.verified ? "C2PA · intakt" : "C2PA · ungeprüft") : "Ohne C2PA",
+                            title: f.signed ? (f.verified ? "C2PA · intact" : "C2PA · unverified") : "No C2PA",
                             color: f.verified ? teal : muted
                         )
                         .help(
                             f.trusted
-                                ? "Signatur und Vertrauenskette bestätigt."
-                                : "Die Identität des Ausstellers wurde nicht bestätigt.")
-                        if f.xmp { Badge(title: "KI in XMP", color: amber) }
-                        if f.signedAI { Badge(title: "KI in C2PA", color: amber) }
+                                ? "Signature and chain of trust verified."
+                                : "The issuer’s identity has not been verified.")
+                        if f.xmp { Badge(title: "AI in XMP", color: amber) }
+                        if f.signedAI { Badge(title: "AI in C2PA", color: amber) }
                     }
                 }
                 Text(f.note(strip: strip)).font(.system(size: 12)).foregroundStyle(
@@ -138,7 +138,7 @@ struct FileRow: View {
                 } label: {
                     Image(systemName: "folder")
                 }
-                .buttonStyle(.plain).help("Im Finder zeigen")
+                .buttonStyle(.plain).help("Show in Finder")
             } else {
                 Image(systemName: f.available(strip: strip) ? "checkmark.circle.fill" : "minus.circle")
                     .foregroundStyle(f.available(strip: strip) ? teal : muted).font(.system(size: 17))
@@ -159,10 +159,10 @@ struct MainView: View {
                         teal, in: RoundedRectangle(cornerRadius: 13))
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Bildspur").font(.system(size: 23, weight: .bold, design: .rounded))
-                    Text("KI-Metadaten prüfen und entfernen").foregroundStyle(muted).font(.system(size: 13))
+                    Text("Check and remove AI metadata").foregroundStyle(muted).font(.system(size: 13))
                 }
                 Spacer()
-                Label("Lokal auf deinem Mac", systemImage: "lock").font(.system(size: 12)).foregroundStyle(teal)
+                Label("Runs locally on your Mac", systemImage: "lock").font(.system(size: 12)).foregroundStyle(teal)
             }
             Button(action: model.open) {
                 VStack(spacing: 10) {
@@ -170,13 +170,13 @@ struct MainView: View {
                         Image(systemName: "square.and.arrow.down.on.square").font(
                             .system(size: 39, weight: .light)
                         ).foregroundStyle(teal)
-                        Text("Bilder hier ablegen").font(.system(size: 21, weight: .semibold, design: .rounded))
-                        Text("JPEG und PNG  ·  Mehrfachauswahl möglich").foregroundStyle(muted)
-                        Text("Bilder auswählen …").fontWeight(.semibold).foregroundStyle(.white)
+                        Text("Drop images here").font(.system(size: 21, weight: .semibold, design: .rounded))
+                        Text("JPEG and PNG  ·  Select one or more images").foregroundStyle(muted)
+                        Text("Choose Images…").fontWeight(.semibold).foregroundStyle(.white)
                             .padding(.horizontal, 18).padding(.vertical, 9).background(teal, in: Capsule())
                             .padding(.top, 7)
                     } else {
-                        Label("Weitere Bilder ablegen oder auswählen …", systemImage: "plus.circle")
+                        Label("Drop or choose more images…", systemImage: "plus.circle")
                             .fontWeight(.semibold).foregroundStyle(teal)
                     }
                 }.frame(maxWidth: .infinity, minHeight: empty ? 210 : 51, maxHeight: empty ? .infinity : 51)
@@ -190,10 +190,10 @@ struct MainView: View {
             if !empty {
                 VStack(spacing: 0) {
                     HStack {
-                        Text("\(model.files.count) " + (model.files.count == 1 ? "Bild" : "Bilder")).fontWeight(
-                            .semibold)
+                        Text(model.files.count == 1 ? "1 image" : "\(model.files.count) images")
+                            .fontWeight(.semibold)
                         Spacer()
-                        Button("Liste leeren") {
+                        Button("Clear List") {
                             model.files.removeAll()
                             model.strip = false
                         }.buttonStyle(.plain).foregroundStyle(muted).disabled(model.busy)
@@ -204,10 +204,10 @@ struct MainView: View {
                             ForEach(model.files) { f in
                                 FileRow(f: f, strip: model.strip)
                                     .contextMenu {
-                                        Button("Original im Finder zeigen") {
+                                        Button("Show Original in Finder") {
                                             NSWorkspace.shared.activateFileViewerSelecting([f.url])
                                         }
-                                        Button("Aus Liste entfernen") {
+                                        Button("Remove from List") {
                                             model.files.removeAll { $0.url == f.url }
                                         }.disabled(model.busy)
                                     }
@@ -218,9 +218,9 @@ struct MainView: View {
                 }.padding(.horizontal, 16).background(Color.white, in: RoundedRectangle(cornerRadius: 14))
             }
             VStack(alignment: .leading, spacing: 11) {
-                Picker("Kopien", selection: $model.strip) {
-                    Text("C2PA schützen").tag(false)
-                    Text("Ohne C2PA exportieren").tag(true)
+                Picker("Copies", selection: $model.strip) {
+                    Text("Protect C2PA").tag(false)
+                    Text("Export Without C2PA").tag(true)
                 }.labelsHidden().pickerStyle(.segmented).disabled(model.busy).onChange(of: model.strip) {
                     _, _ in model.resetOutputs()
                 }
@@ -229,8 +229,8 @@ struct MainView: View {
                         .system(size: 16))
                     Text(
                         model.strip
-                            ? "Kopien verlieren alle eingebetteten Content Credentials inklusive Herkunftsnachweis. Erkannte KI-Felder werden aus dem XMP entfernt."
-                            : "Entfernt erkannte KI-Felder aus dem XMP, wenn die Signatur intakt bleibt. Bilder mit KI-Einträgen in der signierten Historie werden übersprungen."
+                            ? "Removes all embedded Content Credentials, including proof of origin, and detected AI fields in XMP from the copies."
+                            : "Removes detected AI fields from XMP if the signature stays intact. Skips images with AI edits in their signed history."
                     )
                     .font(.system(size: 13)).lineSpacing(2).fixedSize(horizontal: false, vertical: true)
                 }.foregroundStyle(model.strip ? amber : muted).frame(maxWidth: .infinity, alignment: .leading)
@@ -241,19 +241,19 @@ struct MainView: View {
                     ProgressView().controlSize(.small)
                     Text(model.status).lineLimit(1).truncationMode(.middle)
                 } else if !model.saved.isEmpty {
-                    Button("\(model.saved.count) gespeichert · Im Finder zeigen") {
+                    Button("\(model.saved.count) saved · Show in Finder") {
                         NSWorkspace.shared.activateFileViewerSelecting(model.saved)
                     }
                     .buttonStyle(.plain).foregroundStyle(teal)
                 } else {
                     Text(
                         empty
-                            ? "Originale bleiben unverändert."
-                            : "\(model.ready.count) von \(model.files.count) bereit"
+                            ? "Originals stay unchanged."
+                            : "\(model.ready.count) of \(model.files.count) ready"
                     ).foregroundStyle(muted)
                 }
                 Spacer()
-                Button("Kopien speichern …", action: model.export)
+                Button("Save Copies…", action: model.export)
                     .buttonStyle(.borderedProminent).controlSize(.large).tint(model.strip ? amber : teal)
                     .disabled(model.busy || model.ready.isEmpty)
             }
@@ -283,7 +283,7 @@ final class Delegate: NSObject, NSApplicationDelegate {
             .windowStyle(.hiddenTitleBar).defaultSize(width: 730, height: 590)
             .commands {
                 CommandGroup(replacing: .newItem) {
-                    Button("Bilder auswählen …") { Model.shared.open() }.keyboardShortcut("o")
+                    Button("Choose Images…") { Model.shared.open() }.keyboardShortcut("o")
                 }
             }
     }
